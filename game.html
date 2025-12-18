@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess the BYU Athlete</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #002E5D 0%, #0062B8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #002E5D;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .score {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .question-container {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid #002E5D;
+        }
+
+        .question {
+            font-size: 20px;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #002E5D;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 140px;
+            padding: 15px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn {
+            background: #002E5D;
+            color: white;
+        }
+
+        .submit-btn:hover {
+            background: #001A3D;
+            transform: translateY(-2px);
+        }
+
+        .skip-btn {
+            background: #6c757d;
+            color: white;
+        }
+
+        .skip-btn:hover {
+            background: #5a6268;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .end-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .end-screen h2 {
+            color: #002E5D;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 24px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: #002E5D;
+            color: white;
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .restart-btn:hover {
+            background: #001A3D;
+            transform: translateY(-2px);
+        }
+
+        .progress {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .nav-link {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        .nav-link a {
+            color: #002E5D;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .nav-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🏆 Guess the BYU Athlete 🏆</h1>
+            <div class="score">Score: <span id="score">0</span> / <span id="total">0</span></div>
+            <div class="progress">Question <span id="current">1</span> of <span id="totalQuestions">15</span></div>
+        </div>
+
+        <div id="gameArea">
+            <div class="feedback" id="feedback"></div>
+            
+            <div class="question-container">
+                <div class="question" id="question"></div>
+                
+                <div class="input-group">
+                    <input type="text" id="answer" placeholder="Type the athlete's name..." autocomplete="off">
+                </div>
+
+                <div class="button-group">
+                    <button class="submit-btn" onclick="checkAnswer()">Submit Answer</button>
+                    <button class="skip-btn" onclick="skipQuestion()">Skip Question</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="end-screen" id="endScreen">
+            <h2>Game Complete!</h2>
+            <div class="final-score">
+                Your Final Score: <strong><span id="finalScore"></span></strong>
+            </div>
+            <button class="restart-btn" onclick="restartGame()">Play Again</button>
+        </div>
+
+        <div class="nav-link">
+            <a href="index.html">Home</a> | 
+            <a href="resume.html">Resume</a> | 
+            <a href="game.html">Game</a> | 
+            <a href="mymusic.html">Music</a> | 
+            <a href="contactme.html">Contact</a>
+        </div>
+    </div>
+
+    <script>
+        const athletes = [
+            {
+                question: "This legendary basketball player scored 52 points in a 2011 NCAA tournament game against San Diego State and won the Naismith College Player of the Year award.",
+                answer: "Jimmer Fredette",
+                alternatives: ["jimmer", "fredette"]
+            },
+            {
+                question: "This dual-threat quarterback known for his versatility went on to play multiple positions for the New Orleans Saints in the NFL.",
+                answer: "Taysom Hill",
+                alternatives: ["taysom", "hill"]
+            },
+            {
+                question: "This volleyball standout was a 2-time All-American and set the school record for career digs with over 2,000.",
+                answer: "Stephanie Decker",
+                alternatives: ["stephanie", "decker"]
+            },
+            {
+                question: "This quarterback was drafted 2nd overall in the 2021 NFL Draft by the New York Jets after throwing 33 touchdowns in his final BYU season.",
+                answer: "Zach Wilson",
+                alternatives: ["zach", "wilson", "zachary"]
+            },
+            {
+                question: "This quarterback won the 1990 Heisman Trophy and threw 41 touchdown passes in a single season.",
+                answer: "Ty Detmer",
+                alternatives: ["ty", "detmer", "tyrone"]
+            },
+            {
+                question: "This Hall of Fame quarterback played at BYU before winning three Super Bowl championships with the San Francisco 49ers.",
+                answer: "Steve Young",
+                alternatives: ["steve", "young", "steven"]
+            },
+            {
+                question: "This quarterback led BYU to a national championship in 1984 and later won a Super Bowl with the Chicago Bears.",
+                answer: "Jim McMahon",
+                alternatives: ["jim", "mcmahon", "james"]
+            },
+            {
+                question: "This multi-sport athlete excelled in both basketball and baseball at BYU before playing in the NBA and MLB, notably for the Boston Celtics and Toronto Blue Jays.",
+                answer: "Danny Ainge",
+                alternatives: ["danny", "ainge", "daniel"]
+            },
+            {
+                question: "This highly-touted 5-star basketball recruit is considered one of the top prospects in the 2025 class and plays for BYU.",
+                answer: "AJ Dybantsa",
+                alternatives: ["aj", "dybantsa", "a.j."]
+            },
+            {
+                question: "This Croatian basketball legend was inducted into the Basketball Hall of Fame and had his #11 jersey retired by BYU.",
+                answer: "Kresimir Cosic",
+                alternatives: ["kresimir", "cosic", "krešimir", "ćosić"]
+            },
+            {
+                question: "This women's cross country runner won the NCAA individual championship in 1993 and was a 7-time All-American.",
+                answer: "Shauna L. Robock",
+                alternatives: ["shauna", "robock", "shauna robock"]
+            },
+            {
+                question: "This Namibian sprinter won silver medals in the 100m and 200m at the 1992 and 1996 Olympics while competing for BYU.",
+                answer: "Frank Fredericks",
+                alternatives: ["frank", "fredericks", "frankie"]
+            },
+            {
+                question: "This quarterback transferred from Stanford and led BYU their first Big 12 championship game.",
+                answer: "Bear Bachmeier",
+                alternatives: ["bear", "bachmeier"]
+            },
+            {
+                question: "This right-handed pitcher played baseball at BYU before having a successful MLB career, winning three World Series championships with the Minnesota Twins and New York Mets.",
+                answer: "Rick Aguilera",
+                alternatives: ["rick", "aguilera", "richard"]
+            },
+            {
+                question: "This standout cross country runner broke multiple school and collegiate records as a freshman.",
+                answer: "Jane Hedengren",
+                alternatives: ["jane", "hedengren"]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let totalAttempts = 0;
+
+        function loadQuestion() {
+            if (currentQuestion >= athletes.length) {
+                endGame();
+                return;
+            }
+
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('question').textContent = athletes[currentQuestion].question;
+            document.getElementById('answer').value = '';
+            document.getElementById('answer').focus();
+            document.getElementById('current').textContent = currentQuestion + 1;
+            document.getElementById('totalQuestions').textContent = athletes.length;
+        }
+
+        function normalizeAnswer(answer) {
+            return answer.toLowerCase().trim().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "");
+        }
+
+        function checkAnswer() {
+            const userAnswer = normalizeAnswer(document.getElementById('answer').value);
+            const correctAnswer = athletes[currentQuestion];
+            const feedback = document.getElementById('feedback');
+
+            if (userAnswer === '') {
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = 'Please enter an answer!';
+                feedback.style.display = 'block';
+                return;
+            }
+
+            totalAttempts++;
+
+            const allValidAnswers = [normalizeAnswer(correctAnswer.answer), ...correctAnswer.alternatives.map(a => normalizeAnswer(a))];
+
+            if (allValidAnswers.includes(userAnswer)) {
+                score++;
+                feedback.className = 'feedback correct';
+                feedback.textContent = `Correct! The answer is ${correctAnswer.answer}!`;
+                feedback.style.display = 'block';
+                
+                document.getElementById('score').textContent = score;
+                document.getElementById('total').textContent = totalAttempts;
+
+                setTimeout(() => {
+                    currentQuestion++;
+                    loadQuestion();
+                }, 2000);
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = `Incorrect. Try again or skip to see the answer!`;
+                feedback.style.display = 'block';
+            }
+        }
+
+        function skipQuestion() {
+            const feedback = document.getElementById('feedback');
+            const correctAnswer = athletes[currentQuestion];
+            
+            totalAttempts++;
+            
+            feedback.className = 'feedback incorrect';
+            feedback.textContent = `The correct answer was ${correctAnswer.answer}.`;
+            feedback.style.display = 'block';
+
+            document.getElementById('total').textContent = totalAttempts;
+
+            setTimeout(() => {
+                currentQuestion++;
+                loadQuestion();
+            }, 2500);
+        }
+
+        function endGame() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'block';
+            document.getElementById('finalScore').textContent = `${score} out of ${totalAttempts}`;
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            totalAttempts = 0;
+            document.getElementById('score').textContent = '0';
+            document.getElementById('total').textContent = '0';
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('endScreen').style.display = 'none';
+            loadQuestion();
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('answer').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Load first question when page loads
+        loadQuestion();
+    </script>
+</body>
+</html>
